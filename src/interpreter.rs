@@ -61,6 +61,29 @@ impl Interpreter {
                     RuntimeValue::Null => println!("null"),
                 }
             }
+            Stmt::If {
+                condition,
+                than_branch,
+                else_branch,
+            } => {
+                let condition_val = self.evaluate(condition);
+
+                let is_truthy = match condition_val {
+                    RuntimeValue::Boolean(b) => b,
+                    _ => panic!("condition in if must be boolean"),
+                };
+
+                if is_truthy {
+                    self.execute(*than_branch);
+                } else if let Some(else_stmt) = else_branch {
+                    self.execute(*else_stmt);
+                }
+            }
+            Stmt::Block(statements) => {
+                for s in statements {
+                    self.execute(s);
+                }
+            }
         }
     }
 

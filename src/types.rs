@@ -14,6 +14,10 @@ pub enum Token {
     Slash,
     LParen,
     RParen,
+    If,
+    Else,
+    LBrace,
+    RBrace,
     EOF,
 }
 
@@ -42,6 +46,15 @@ pub enum Expr {
 #[derive(Debug, Clone, PartialEq)]
 pub enum Stmt {
     Epression(Expr),
-    VarDeclaration { name: String, value: Expr },
+    VarDeclaration {
+        name: String,
+        value: Expr,
+    },
     Print(Expr),
+    Block(Vec<Stmt>),
+    If {
+        condition: Expr,
+        than_branch: Box<Stmt>,
+        else_branch: Option<Box<Stmt>>,
+    },
 }

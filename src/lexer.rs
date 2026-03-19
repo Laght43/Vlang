@@ -47,6 +47,14 @@ impl<'a> Lexer<'a> {
                     self.input.next();
                     tokens.push(Token::RParen)
                 }
+                '{' => {
+                    self.input.next();
+                    tokens.push(Token::LBrace);
+                }
+                '}' => {
+                    self.input.next();
+                    tokens.push(Token::RBrace);
+                }
                 '"' => tokens.push(self.read_string()),
                 '0'..='9' => tokens.push(self.read_number()),
                 'a'..='z' | 'A'..='Z' | '_' => tokens.push(self.read_identifier()),
@@ -106,6 +114,8 @@ impl<'a> Lexer<'a> {
             "print" => Token::Print,
             "true" => Token::Boolean(true),
             "false" => Token::Boolean(false),
+            "if" => Token::If,
+            "else" => Token::Else,
             _ => Token::Identifier(s),
         }
     }

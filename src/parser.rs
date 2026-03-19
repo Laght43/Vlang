@@ -22,8 +22,47 @@ impl Parser {
         match self.peek() {
             Token::Def => self.var_declaration(),
             Token::Print => self.print_statement(),
+            Token::If => self.if_statement(),
+            Token::LBrace => Stmt::Block(self.block()),
             _ => Stmt::Epression(self.expression()),
         }
+    }
+
+    fn if_statement(&mut self) -> Stmt {
+        self.advance();
+
+        let condition = self.expression();
+
+        let than_branch = Box::new(self.declaration());
+
+        let mut else_branch = None;
+
+        if self.peek() == Token::Else {
+            self.advance();
+            else_branch = Some(Box::new(self.declaration()));
+        }
+
+        Stmt::If {
+            condition,
+            than_branch,
+            else_branch,
+        }
+    }
+
+    fn block(&mut self) -> Vec<Stmt> {
+        self.advance();
+
+        let mut statements = Vec::new();
+
+        while !self.is_at_end() && self.peek() != Token::RBrace {
+            statements.push(self.declaration());
+        }
+
+        if self.advance() != Token::RBrace {
+            panic!("Expected '}}' after block");
+        }
+
+        statements
     }
 
     fn var_declaration(&mut self) -> Stmt {
